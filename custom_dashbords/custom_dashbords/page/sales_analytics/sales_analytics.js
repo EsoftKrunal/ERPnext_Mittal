@@ -657,9 +657,10 @@ frappe.pages["sales-analytics"].on_page_load = function (wrapper) {
             $("#fulfillment-filter-badge").text(parts.length ? `Filtered by ${parts.join(', ')}` : "").toggle(parts.length > 0);
         }
         else if (tab === "receivables") {
+            let normBucket = tf.bucket ? tf.bucket.replace(/ Days$/, "") : "";
             $("#tbl-receivables-body tr").each(function() {
                 let show = true;
-                if (tf.bucket && $(this).find("td:eq(8)").text().trim() !== tf.bucket) show = false;
+                if (normBucket && $(this).find("td:eq(8)").text().trim() !== normBucket) show = false;
                 if (tf.customer && $(this).find("td:eq(1)").text().trim() !== tf.customer) show = false;
                 if (tf.territory && $(this).find("td:eq(8)").text().trim() !== tf.territory) show = false;
                 $(this).toggle(show);

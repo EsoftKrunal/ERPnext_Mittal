@@ -144,7 +144,7 @@ def get_production_plan_kpis(**kwargs):
 			COUNT(DISTINCT pp.name) AS active_plans,
 			SUM(poi.planned_qty) AS planned_qty,
 			SUM(poi.produced_qty) AS produced_qty,
-			SUM(CASE WHEN pp.status = 'Delayed' THEN 1 ELSE 0 END) AS delayed_plans
+			COUNT(DISTINCT CASE WHEN pp.status = 'Delayed' THEN pp.name END) AS delayed_plans
 		FROM `tabProduction Plan` pp
 		LEFT JOIN `tabProduction Plan Item` poi ON poi.parent = pp.name
 		WHERE {where}

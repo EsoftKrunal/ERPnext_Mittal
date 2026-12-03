@@ -784,6 +784,21 @@ def get_material_fulfillment_data(
 		conditions.append("mr.company = %(company)s")
 		values["company"] = company
 
+	if warehouse:
+		wh_lft, wh_rgt = frappe.db.get_value("Warehouse", warehouse, ["lft", "rgt"]) or (None, None)
+		if wh_lft and wh_rgt:
+			child_whs = frappe.db.get_all(
+				"Warehouse",
+				filters={"lft": (">=", wh_lft), "rgt": ("<=", wh_rgt)},
+				pluck="name"
+			)
+			if child_whs:
+				conditions.append("mri.warehouse IN %(warehouses)s")
+				values["warehouses"] = child_whs
+		else:
+			conditions.append("mri.warehouse = %(warehouse)s")
+			values["warehouse"] = warehouse
+
 	perm_cond = get_permission_condition("Material Request", "mr")
 	if perm_cond:
 		conditions.append(perm_cond)

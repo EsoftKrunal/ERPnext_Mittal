@@ -180,12 +180,14 @@ frappe.pages["purchase-analytics"].on_page_load = function (wrapper) {
                     </tbody>
                 </table>
             </div>
+            <div id="po-pagination-container" class="d-flex justify-content-between align-items-center mt-3" style="display: none !important;"></div>
         </div>
     `);
 
     // State Variables
     let report_data = [];
     let po_current_page = 1;
+    let po_total_pages = 1;
     let po_page_size = 20;
     let current_sort = { key: "required_date", asc: true };
     let current_ageing_filter = null;
@@ -500,8 +502,8 @@ frappe.pages["purchase-analytics"].on_page_load = function (wrapper) {
         $("#stat-bill-full").on("click", () => { current_billing_filter = "Fully Billed"; sort_and_render(); });
     }
 
-    function sort_and_render() {
-        po_current_page = 1;
+    function sort_and_render(reset_page = true) {
+        if (reset_page) po_current_page = 1;
         let search_text = $("#po-search-input").val() ? $("#po-search-input").val().toLowerCase() : "";
         let display_data = report_data.filter(row => {
             return (
@@ -563,9 +565,17 @@ frappe.pages["purchase-analytics"].on_page_load = function (wrapper) {
         $("#results-count").text(__("Showing ") + total_count + __(" items"));
 
         if (total_count === 0) {
+            po_current_page = 1;
+            po_total_pages = 1;
             tbody.append(`<tr><td colspan="14" class="text-center text-muted" style="padding:40px;">${__("No matching records found")}</td></tr>`);
+            $("#po-pagination-container").attr("style", "display: none !important;").empty();
             return;
         }
+
+        let total_pages = Math.max(1, Math.ceil(total_count / po_page_size));
+        po_total_pages = total_pages;
+        if (po_current_page < 1) po_current_page = 1;
+        if (po_current_page > total_pages) po_current_page = total_pages;
 
         let start_idx = (po_current_page - 1) * po_page_size;
         let end_idx = Math.min(start_idx + po_page_size, total_count);
@@ -605,6 +615,22 @@ frappe.pages["purchase-analytics"].on_page_load = function (wrapper) {
                 </tr>
             `);
         });
+
+        let pag = $("#po-pagination-container");
+        pag.attr("style", "").html(`
+            <div class="text-muted small">
+                ${__("Showing")} ${start_idx + 1}–${end_idx} ${__("of")} ${total_count} ${__("items")}
+                &nbsp;|&nbsp;
+                <select id="po-page-size-select" class="form-control form-control-sm d-inline-block" style="width:auto;height:26px;padding:2px 6px;">
+                    ${[10, 20, 50, 100].map(s => `<option value="${s}" ${s === po_page_size ? "selected" : ""}>${s} / page</option>`).join("")}
+                </select>
+            </div>
+            <div class="btn-group btn-group-sm">
+                <button class="btn btn-default" id="po-prev-page" ${po_current_page <= 1 ? "disabled" : ""}>&laquo; ${__("Prev")}</button>
+                <button class="btn btn-default disabled" tabindex="-1">${__("Page")} ${po_current_page} / ${total_pages}</button>
+                <button class="btn btn-default" id="po-next-page" ${po_current_page >= total_pages ? "disabled" : ""}>${__("Next")} &raquo;</button>
+            </div>
+        `);
     }
 
     $("#po-table th").on("click", function() {
@@ -612,10 +638,29 @@ frappe.pages["purchase-analytics"].on_page_load = function (wrapper) {
         if (!key) return;
         current_sort.asc = (current_sort.key === key) ? !current_sort.asc : true;
         current_sort.key = key;
+        po_current_page = 1;
         sort_and_render();
     });
     
-    $("#po-search-input").on("keyup", function() { sort_and_render(); });
+    $("#po-search-input").on("keyup", function() { po_current_page = 1; sort_and_render(); });
+
+    main_container.on("click", "#po-prev-page", function() {
+        if (po_current_page > 1) {
+            po_current_page--;
+            sort_and_render(false);
+        }
+    });
+    main_container.on("click", "#po-next-page", function() {
+        if (po_current_page < po_total_pages) {
+            po_current_page++;
+            sort_and_render(false);
+        }
+    });
+    main_container.on("change", "#po-page-size-select", function() {
+        po_page_size = parseInt($(this).val(), 10) || 20;
+        po_current_page = 1;
+        sort_and_render();
+    });
 
     main_container.on("click", ".po-link", function() {
         frappe.set_route("Form", "Purchase Order", $(this).attr("data-po"));

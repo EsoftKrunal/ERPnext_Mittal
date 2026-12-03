@@ -861,7 +861,7 @@ frappe.pages["production-analytics"].on_page_load = function (wrapper) {
                 `"${(r.uom || "").replace(/"/g, '""')}"`
             ].join(","));
         });
-        let csv_content = "data:text/csv;charset=utf-8," + csv.map(e => e.join(",")).join("\n");
+        let csv_content = "data:text/csv;charset=utf-8," + csv.join("\n");
         let encodedUri = encodeURI(csv_content);
         let link = document.createElement("a");
         link.setAttribute("href", encodedUri);
