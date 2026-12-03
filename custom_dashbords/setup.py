@@ -4,6 +4,20 @@
 import json
 import frappe
 
+from custom_dashbords.custom_fields import setup_customer_instruction_fields
+
+
+def after_install():
+	"""Run initial app setup after installation."""
+	setup_customer_instruction_fields()
+	setup_workspace_shortcuts()
+
+
+def after_migrate():
+	"""Re-apply app customizations and workspace shortcuts after migrations."""
+	setup_customer_instruction_fields()
+	setup_workspace_shortcuts()
+
 
 def setup_workspace_shortcuts():
 	"""

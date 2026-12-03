@@ -43,7 +43,16 @@ app_include_css = "/assets/custom_dashbords/css/custom_dashbords.css"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {
+	"Sales Order": [
+		"public/js/customer_note_popup.js",
+		"public/js/sales_order.js",
+	],
+	"Delivery Note": [
+		"public/js/customer_note_popup.js",
+		"public/js/delivery_note.js",
+	],
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -86,8 +95,8 @@ app_include_css = "/assets/custom_dashbords/css/custom_dashbords.css"
 # ------------
 
 # before_install = "custom_dashbords.install.before_install"
-# after_install = "custom_dashbords.install.after_install"
-after_migrate = "custom_dashbords.setup.setup_workspace_shortcuts"
+after_install = "custom_dashbords.setup.after_install"
+after_migrate = "custom_dashbords.setup.after_migrate"
 
 # Uninstallation
 # ------------
