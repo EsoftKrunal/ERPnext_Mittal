@@ -40,7 +40,7 @@ app_include_css = "/assets/custom_dashbords/css/custom_dashbords.css"
 # webform_include_css = {"doctype": "public/css/doctype.css"}
 
 # include js in page
-# page_js = {"page" : "public/js/file.js"}
+page_js = {"print": "public/js/print.js"}
 
 # include js in doctype views
 doctype_js = {
